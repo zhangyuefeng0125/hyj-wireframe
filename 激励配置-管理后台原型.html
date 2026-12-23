@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>招商蛇口 · 管理后台 · 激励配置</title>
+<style>
+/* ============ 基础重置与令牌 ============ */
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { min-height:100%; }
+body {
+  font-family:"PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+  font-size:14px; color:#303133; background:var(--bg);
+  -webkit-font-smoothing:antialiased;
+}
+:root {
+  /* ===== 招商蛇口后台系统 · 截图采样定稿 token ===== */
+  --brand:#3279B6;          /* 主色：顶栏 / 主按钮 / 激活Tab / 侧栏激活项 */
+  --brand-hover:#4690C8;    /* 悬浮 */
+  --brand-press:#275287;    /* 按下 */
+  --brand-disable:#A8C6DE;
+  --brand-text-disable:#E3EDF5;
+  --brand-dark:#275287;     /* 左侧导航深蓝底 */
+  --brand-deep:#275287;
+  --ink:#24303F; --body:#24303F; --muted:#5E6B7E; --faint:#A6ADB8;
+  --line:#D9E0E8; --line-soft:#E8ECF2; --bg:#F0F2F6;
+  /* 荟豆琥珀金（柔化，降低与蓝灰系统的冲突） */
+  --gold:#E6A23C; --gold-bg:#FEF9EF; --gold-line:#F5D8A6;
+  /* 功能色 */
+  --success:#67C23A; --success-bg:#F0F9EB;
+  --warning:#E6A23C; --danger:#EB4A38;
+  --blue-bg:#E3EDF6; --blue-line:#B8D2E6;
+  --th-bg:#EFF6F9;          /* 表格表头底色 */
+  --stat-sel-bg:#F3F7FF;    /* 统计卡选中态 */
+  --stat-sel-line:#4A80C1;
+  --radius:4px; --radius-lg:8px;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.06);
+  --shadow-md:0 6px 20px rgba(0,0,0,.12);
+}
+button, input, select { font-family:inherit; }
+button { cursor:pointer; }
+img { display:block; }
+ul { list-style:none; }
+a { color:var(--brand); text-decoration:none; }
+
+/* ============ 顶部栏 ============ */
+.topbar {
+  position:fixed; left:0; right:0; top:0; height:55px; z-index:100;
+  background:var(--brand); display:flex; align-items:center; justify-content:space-between;
+}
+.brand { display:flex; align-items:center; height:100%; padding-left:16px; }
+.brand .logo {
+  width:30px; height:30px; border-radius:6px; background:#fff; color:var(--brand);
+  display:flex; align-items:center; justify-content:center; font-weight:800; font-size:18px; margin-right:10px;
+}
+.brand span { color:#fff; font-size:18px; font-weight:700; letter-spacing:1px; }
+.top-actions { display:flex; align-items:center; gap:16px; margin-right:16px; color:#fff; }
+.top-actions .msg { position:relative; cursor:pointer; }
+.top-actions .msg svg { display:block; }
+.top-actions .msg .badge {
+  position:absolute; top:-7px; right:-12px; min-width:20px; height:16px; padding:0 5px;
+  background:var(--danger); color:#fff; font-size:11px; font-weight:600; line-height:16px;
+  text-align:center; border-radius:8px; border:1px solid #fff;
+}
+.top-actions .sep { width:1px; height:20px; background:rgba(255,255,255,.35); }
+.top-actions .user { display:flex; align-items:center; gap:8px; cursor:pointer; }
+.top-actions .avatar {
+  width:30px; height:30px; border-radius:50%; background:rgba(255,255,255,.22); color:#fff;
+  display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:600;
+}
+
+/* ============ 左侧导航 ============ */
+.sidebar {
+  position:fixed; left:0; top:55px; bottom:0; width:236px; z-index:90;
+  background:var(--brand-dark); overflow-y:auto; scrollbar-width:thin;
+}
+.nav { padding:12px 0 30px; }
+.nav-item {
+  height:46px; display:flex; align-items:center; justify-content:space-between;
+  padding:0 18px 0 20px; color:rgba(255,255,255,.92); font-size:14px;
+  cursor:pointer; user-select:none; white-space:nowrap;
+}
+.nav-item:hover { background:rgba(255,255,255,.08); }
+.nav-item .caret { width:12px; height:12px; flex:none; opacity:.6; transition:transform .2s; }
+.nav-item.collapsed .caret { transform:rotate(-90deg); }
+.nav-sub { height:42px; padding-left:46px; font-size:13px; color:rgba(255,255,255,.78); }
+.nav-sub:hover { color:#fff; background:rgba(255,255,255,.08); }
+.nav-item.active, .nav-sub.active { background:var(--brand); color:#fff; }
+.nav-sub.active { color:#fff; }
+.nav-sub.active::before { content:""; display:inline-block; width:3px; height:14px; background:#fff; border-radius:2px; margin-right:8px; vertical-align:-2px; }
+
+/* ============ 主区域 ============ */
+.main { margin-left:236px; padding-top:55px; min-height:100vh; }
+.breadcrumb { padding:16px 24px 0; font-size:13px; color:var(--muted); }
+.breadcrumb .sep { margin:0 8px; color:var(--faint); }
+.breadcrumb .cur { color:var(--ink); font-weight:600; }
+.page { padding:6px 24px 40px; }
+.card {
+  background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:22px 24px 28px;
+}
+.card + .card { margin-top:16px; }
+.hidden { display:none !important; }
+
+/* 页面标题区 */
+.page-head { display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:18px; }
+.page-head h1 { font-size:20px; font-weight:700; color:var(--ink); line-height:26px; }
+.page-head .sub { font-size:13px; color:var(--muted); margin-top:4px; }
+.page-head .actions { display:flex; gap:10px; }
+
+/* 荟豆兑换比例说明 */
+.exchange-note {
+  display:inline-flex; align-items:center; height:34px; padding:0 14px;
+  border:1px solid var(--gold-line); background:var(--gold-bg); color:var(--gold);
+  border-radius:17px; font-size:13px; font-weight:600; white-space:nowrap;
+  align-self:center; letter-spacing:.5px;
+}
+.exchange-note::before { content:"¥"; font-size:14px; margin-right:5px; color:var(--gold);}
+/* 按钮 */
+.btn {
+  height:32px; padding:0 16px; background:#fff; color:var(--muted);
+  border:1px solid var(--line); border-radius:var(--radius); font-size:13px;
+  display:inline-flex; align-items:center; gap:6px; transition:.15s;
+}
+.btn:hover { border-color:var(--brand); color:var(--brand); }
+.btn-primary { background:var(--brand); color:#fff; border-color:var(--brand); }
+.btn-primary:hover { background:var(--brand-hover); color:#fff; }
+.btn-primary:active { background:var(--brand-press); }
+.btn-ghost { border-color:transparent; }
+.btn-sm { height:26px; padding:0 10px; font-size:12px; }
+.btn:disabled { opacity:.5; cursor:not-allowed; }
+
+/* ============ 筛选条 ============ */
+.filterbar { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:16px; }
+.filterbar .f-label { font-size:13px; color:var(--muted); }
+.ipt {
+  height:32px; border:1px solid var(--line); border-radius:var(--radius);
+  padding:0 10px; font-size:13px; color:var(--body); outline:none; background:#fff;
+}
+.ipt::placeholder { color:var(--faint); }
+.ipt:focus { border-color:var(--brand); }
+select.ipt { padding-right:26px; }
+
+/* ============ 规则配置表 ============ */
+.table { width:100%; border-collapse:collapse; }
+.table th {
+  background:var(--th-bg); font-size:13px; font-weight:600; color:var(--ink);
+  text-align:left; padding:9px 12px; white-space:nowrap; border-bottom:1px solid var(--line);
+}
+.table th:first-child { border-top-left-radius:var(--radius); }
+.table th:last-child { border-top-right-radius:var(--radius); }
+.table td {
+  padding:12px; font-size:13px; color:var(--body);
+  border-bottom:1px solid var(--line-soft); vertical-align:middle;
+}
+.table tr:hover td { background:#fafbfd; }
+.table tr.off td { background:#FAFBFC; }
+.table tr.deleted td { background:#F7F9FB; }
+.table tr.deleted .cell-name, .table tr.deleted .cell-desc { color:var(--muted); }
+.empty-cell { text-align:center; color:var(--muted); padding:30px 0; }
+.lnk-danger { color:var(--danger); cursor:pointer; font-size:13px; white-space:nowrap; }
+.lnk-danger:hover { text-decoration:underline; }
+.table .col-num { width:40px; text-align:center; color:var(--muted); }
+.table .cell-name { font-weight:600; color:var(--ink); }
+.cell-desc { font-size:12px; color:var(--muted); margin-top:3px; line-height:1.5; }
+
+/* 标签 */
+.tag { display:inline-flex; align-items:center; height:22px; padding:0 9px; border-radius:11px; font-size:12px; white-space:nowrap; }
+.tag-blue { background:var(--blue-bg); color:var(--brand); }
+.tag-gold { background:var(--gold-bg); color:var(--gold); border:1px solid var(--gold-line); }
+.tag-green { background:var(--success-bg); color:var(--success); }
+.tag-gray { background:#f4f4f5; color:var(--muted); }
+.tag-orange { background:#fdf6ec; color:var(--warning); }
+
+/* 荟豆值 */
+.beans { display:inline-flex; align-items:baseline; gap:2px; font-weight:700; color:var(--gold); }
+.beans .num { font-size:16px; }
+.beans .unit { font-size:12px; color:var(--gold); }
+.beans-edit { color:var(--brand); cursor:pointer; border-bottom:1px dashed var(--brand); }
+
+/* 开关 */
+.switch { position:relative; display:inline-block; width:40px; height:22px; flex:none; }
+.switch input { opacity:0; width:0; height:0; }
+.switch .slider {
+  position:absolute; cursor:pointer; inset:0; background:#dcdfe6; border-radius:22px; transition:.2s;
+}
+.switch .slider::before {
+  content:""; position:absolute; height:16px; width:16px; left:3px; top:3px;
+  background:#fff; border-radius:50%; transition:.2s; box-shadow:0 1px 2px rgba(0,0,0,.2);
+}
+.switch input:checked + .slider { background:var(--brand); }
+.switch input:checked + .slider::before { transform:translateX(18px); }
+.switch input:disabled + .slider { opacity:.45; cursor:not-allowed; }
+
+/* 状态徽点 */
+.status { display:inline-flex; align-items:center; gap:6px; font-size:13px; }
+.status .dot { width:8px; height:8px; border-radius:50%; }
+.status.on .dot { background:var(--success); }
+.status.off .dot { background:var(--faint); }
+.status.draft .dot { background:var(--warning); }
+
+/* ============ 统计概览 ============ */
+.stat-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:16px; }
+.stat-card {
+  background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:16px 18px;
+  cursor:pointer; transition:border-color .15s, background .15s;
+}
+.stat-card:hover { border-color:var(--stat-sel-line); }
+.stat-card.selected { background:var(--stat-sel-bg); border-color:var(--stat-sel-line); }
+.stat-card .label { font-size:13px; color:var(--muted); }
+.stat-card .value { font-size:24px; font-weight:700; color:var(--ink); margin-top:6px; }
+.stat-card .value .unit { font-size:13px; font-weight:400; color:var(--muted); margin-left:3px; }
+.stat-card.accent { border-left:3px solid var(--gold); }
+.stat-card.accent.selected { border-left-color:var(--gold); }
+
+/* ============ 弹层 ============ */
+.mask {
+  position:fixed; inset:0; background:rgba(0,0,0,.38); z-index:200;
+  display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:opacity .18s;
+}
+.mask.show { opacity:1; pointer-events:auto; }
+.dialog {
+  background:#fff; border-radius:var(--radius-lg); width:560px; max-width:92vw; max-height:88vh;
+  display:flex; flex-direction:column; box-shadow:0 12px 40px rgba(0,0,0,.2); transform:translateY(8px); transition:transform .18s;
+}
+.mask.show .dialog { transform:translateY(0); }
+.dialog-head { display:flex; align-items:center; justify-content:space-between; padding:16px 20px; border-bottom:1px solid var(--line-soft); }
+.dialog-head h3 { font-size:16px; font-weight:700; color:var(--ink); }
+.dialog-head .close { font-size:22px; color:var(--faint); cursor:pointer; line-height:1; }
+.dialog-head .close:hover { color:var(--muted); }
+.dialog-body { padding:18px 20px; overflow-y:auto; }
+.dialog-foot { padding:14px 20px; border-top:1px solid var(--line-soft); display:flex; justify-content:flex-end; gap:10px; }
+
+/* 表单行 */
+.f-row { display:flex; align-items:flex-start; margin-bottom:16px; }
+.f-label { width:88px; flex:none; text-align:right; padding-right:12px; font-size:13px; color:var(--muted); line-height:32px; white-space:nowrap; }
+.f-label .req { color:var(--danger); margin-right:3px; }
+.f-control { flex:1; min-width:0; }
+.f-tip { font-size:12px; color:var(--muted); margin-top:6px; line-height:1.5; }
+.log-box { margin-top:18px; border-top:1px solid var(--line-soft); padding-top:12px; }
+.log-title { font-size:13px; font-weight:600; color:var(--ink); margin-bottom:8px; }
+.log-list { max-height:150px; overflow-y:auto; border:1px solid var(--line-soft); border-radius:6px; background:#FAFBFC; padding:8px 12px; }
+.log-item { display:flex; gap:10px; font-size:12px; line-height:2; }
+.log-time { color:var(--faint); flex:none; }
+.log-act { color:var(--brand); font-weight:600; flex:none; }
+.log-user { color:var(--ink); flex:none; }
+.log-detail { color:var(--muted); }
+.log-empty { font-size:12px; color:var(--faint); line-height:2; }
+
+/* 规则配置行（弹层内） */
+.rule-row {
+  display:flex; align-items:center; gap:12px; padding:13px 12px; border-bottom:1px solid var(--line-soft);
+}
+.rule-row:last-child { border-bottom:none; }
+.rule-row:hover { background:#fafbfd; }
+.rule-row .r-icon { width:34px; height:34px; border-radius:7px; flex:none; display:flex; align-items:center; justify-content:center; font-size:16px; background:var(--blue-bg); color:var(--brand); }
+.rule-row.gold .r-icon { background:var(--gold-bg); color:var(--gold); }
+.rule-row .r-main { flex:1; min-width:0; }
+.rule-row .r-name { font-size:13px; font-weight:600; color:var(--ink); }
+.rule-row .r-desc { font-size:12px; color:var(--muted); margin-top:2px; }
+.rule-row .r-val { display:flex; align-items:center; gap:8px; flex:none; }
+.beans-input {
+  width:72px; height:30px; border:1px solid var(--line); border-radius:var(--radius);
+  text-align:center; font-size:14px; font-weight:600; color:var(--gold); outline:none;
+}
+.beans-input:focus { border-color:var(--gold); }
+.beans-suffix { font-size:12px; color:var(--muted); }
+
+/* 阶梯档位编辑行（弹层内） */
+.tier-row { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+.tier-row .t-txt { font-size:13px; color:var(--body); white-space:nowrap; }
+.tier-row .tier-n { width:60px; text-align:center; }
+.tier-row .tier-val { width:76px; }
+.tier-row .tier-yuan { font-size:12px; color:var(--muted); white-space:nowrap; }
+.tier-row .tier-del { font-size:12px; color:var(--danger); cursor:pointer; margin-left:auto; user-select:none; }
+.tier-row .tier-del:hover { text-decoration:underline; }
+.tier-row.solo .tier-del { visibility:hidden; }
+.tier-add {
+  height:30px; padding:0 14px; display:inline-flex; align-items:center; gap:4px;
+  border:1px dashed var(--line); border-radius:var(--radius); background:#fff;
+  color:var(--muted); font-size:13px; cursor:pointer; transition:.15s;
+}
+.tier-add:hover { border-color:var(--brand); color:var(--brand); }
+
+/* 城市级联迷你选择 */
+.scope-city-list { display:flex; flex-wrap:wrap; gap:8px; }
+.city-chip {
+  height:30px; padding:0 12px; border-radius:15px; border:1px solid var(--line);
+  font-size:13px; display:flex; align-items:center; gap:6px; cursor:pointer; color:var(--muted); background:#fff; transition:.15s;
+}
+.city-chip:hover { border-color:var(--brand); color:var(--brand); }
+.city-chip.on { background:var(--brand); color:#fff; border-color:var(--brand); }
+.city-chip .n { font-size:11px; opacity:.75; }
+
+/* ============ 预览面板 ============ */
+.preview-phone { width:300px; flex:none; border:1px solid var(--line-soft); border-radius:14px; overflow:hidden; background:#f7f8fa; box-shadow:var(--shadow-md); }
+.preview-phone .p-top { background:var(--brand); color:#fff; padding:12px 14px; display:flex; align-items:center; justify-content:space-between; }
+.preview-phone .p-top .t { font-size:14px; font-weight:600; }
+.preview-phone .p-body { padding:14px; }
+.preview-phone .p-card { background:#fff; border-radius:8px; padding:12px 14px; margin-bottom:10px; box-shadow:var(--shadow-sm); }
+.preview-phone .p-card .row { display:flex; align-items:center; gap:10px; }
+.preview-phone .p-card .ic { width:32px; height:32px; border-radius:8px; background:var(--gold-bg); color:var(--gold); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:15px; flex:none; }
+.preview-phone .p-card .nm { font-size:13px; font-weight:600; color:var(--ink); }
+.preview-phone .p-card .ds { font-size:12px; color:var(--muted); margin-top:2px; }
+.preview-phone .p-card .val { margin-left:auto; font-weight:700; color:var(--gold); font-size:15px; white-space:nowrap; }
+.preview-phone .p-foot { padding:10px 14px; background:#fff; border-top:1px solid var(--line-soft); font-size:12px; color:var(--muted); text-align:center; }
+
+.split { display:flex; gap:18px; align-items:flex-start; }
+
+/* ============ 发布状态条 ============ */
+.publish-bar {
+  display:flex; align-items:center; gap:10px; padding:12px 16px; border-radius:var(--radius);
+  background:var(--gold-bg); border:1px dashed var(--gold-line); margin-bottom:16px; font-size:13px; color:var(--gold);
+}
+.publish-bar .tag { flex:none; }
+
+/* ============ 提示 ============ */
+.toast {
+  position:fixed; top:70px; left:50%; transform:translateX(-50%);
+  padding:10px 18px; border-radius:4px; font-size:13px; z-index:400;
+  background:var(--blue-bg); color:var(--brand); border:1px solid var(--blue-line);
+  box-shadow:0 4px 14px rgba(0,0,0,.08); opacity:0; pointer-events:none; transition:opacity .2s;
+}
+.toast.show { opacity:1; }
+.toast.success { background:var(--success-bg); color:var(--success); border-color:#C2E7B0; }
+.toast.warn { background:#fdf6ec; color:var(--warning); border-color:#f5dab1; }
+
+/* ============ 响应式 ============ */
+@media (max-width:1200px) {
+  .stat-grid { grid-template-columns:repeat(2,1fr); }
+  .split { flex-direction:column; }
+  .preview-phone { width:100%; }
+}
+@media (max-width:1000px) {
+  .sidebar { width:200px; }
+  .main { margin-left:200px; }
+  .table { display:block; overflow-x:auto; }
+}
+@media (max-width:768px) {
+  .sidebar { transform:translateX(-100%); transition:transform .2s; }
+  .main { margin-left:0; }
+  .page { padding:14px 12px 30px; }
+  .card { padding:16px 14px 20px; }
+  .f-row { flex-direction:column; align-items:stretch; }
+  .f-label { width:auto; text-align:left; padding-right:0; line-height:1.5; margin-bottom:6px; }
+  .dialog { width:94vw; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============ 顶部栏 ============ -->
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">蛇口</div><span>招商蛇口</span>
+  </div>
+  <div class="top-actions">
+    <div class="msg" title="消息">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M12 3.2a6 6 0 0 0-6 6v3.3L4.3 15.9a.8.8 0 0 0 .72 1.16h13.96a.8.8 0 0 0 .72-1.16L18 12.5V9.2a6 6 0 0 0-6-6z" fill="#fff"/><path d="M9.6 18.6a2.4 2.4 0 0 0 4.8 0" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+      <span class="badge">131</span>
+    </div>
+    <span class="sep"></span>
+    <div class="user"><div class="avatar">蓝</div><span>蓝莓城市运营</span></div>
+  </div>
+</header>
+
+<!-- ============ 左侧导航 ============ -->
+<aside class="sidebar">
+  <nav class="nav" id="nav">
+    <div class="nav-item" data-page="home">首页</div>
+    <div class="nav-item" data-toggle="menu-city">
+      城市内容管理
+      <svg class="caret" viewBox="0 0 12 12"><path d="M4 3l4 4-4 4" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="nav-item nav-sub city-child">内容管理</div>
+    <div class="nav-item nav-sub city-child">内容生产者管理</div>
+    <div class="nav-item nav-sub city-child">公告管理</div>
+    <div class="nav-item nav-sub city-child">社群管理</div>
+    <div class="nav-item">我的内容管理</div>
+    <div class="nav-item" data-toggle="menu-inc">
+      激励配置
+      <svg class="caret" viewBox="0 0 12 12"><path d="M4 3l4 4-4 4" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="nav-item nav-sub inc-child active" data-page="beans">会员荟豆激励</div>
+    <div class="nav-item nav-sub inc-child" data-page="host">主理人荟豆激励</div>
+    <div class="nav-item" data-toggle="menu-perm">
+      权限管理
+      <svg class="caret" viewBox="0 0 12 12"><path d="M4 3l4 4-4 4" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="nav-item nav-sub perm-child">平台账号管理</div>
+    <div class="nav-item nav-sub perm-child">平台角色管理</div>
+    <div class="nav-item">用户管理</div>
+  </nav>
+</aside>
+
+<!-- ============ 主内容 ============ -->
+<main class="main">
+
+  <div class="breadcrumb" id="crumb"></div>
+
+  <!-- ===== 页：首页（占位） ===== -->
+  <div class="page hidden" id="page-home">
+    <div class="card">
+      <div class="page-head"><div><h1>首页</h1><div class="sub">欢迎使用荟有家管理后台，请从左侧「激励配置」进入本原型。</div></div></div>
+    </div>
+  </div>
+
+  <!-- ===== 页：荟豆激励 ===== -->
+  <div class="page" id="page-beans">
+    <div class="page-head" style="margin-bottom:18px;">
+      <div><h1>会员荟豆激励</h1><div class="sub">面向城市运营开放配置，统一管理会员赠送荟豆的触点规则。</div></div>
+      <div class="exchange-note" title="荟豆兑换比例">200 荟豆 = 1 元</div>
+    </div>
+
+    <!-- 概览 -->
+    <div class="stat-grid">
+      <div class="stat-card"><div class="label">已启用激励规则</div><div class="value" id="statEnabledBeans">4<span class="unit">/ 5 项</span></div></div>
+      <div class="stat-card accent"><div class="label">累计发放荟豆</div><div class="value" id="statTotalBeans">12,860<span class="unit">荟豆</span></div></div>
+      <div class="stat-card"><div class="label">覆盖城市</div><div class="value">8<span class="unit">城</span></div></div>
+    </div>
+
+    <div class="card">
+      <div class="page-head">
+        <div><h2 style="font-size:16px;font-weight:700;color:#111;">会员赠送荟豆 · 触点规则<span id="beanCount" style="margin-left:6px;color:var(--muted);font-weight:400;font-size:13px;"></span></h2><div class="sub">统一赠送规则：同一触点仅首次触发发放一次；荟豆按 200 荟豆 = 1 元折算。</div></div>
+        <div class="actions"><button class="btn btn-primary" id="addBeanRule">＋ 新增触点场景</button></div>
+      </div>
+
+      <div class="filterbar">
+        <span class="f-label">触点场景</span>
+        <input class="ipt" id="fBeanKw" placeholder="名称 / 说明关键词" style="width:200px;">
+        <span class="f-label">生效城市</span>
+        <select class="ipt" id="fBeanCity"><option value="all">全部城市</option></select>
+        <span class="f-label">状态</span>
+        <select class="ipt" id="fBeanStatus">
+          <option value="all">全部</option>
+          <option value="on">已启用</option>
+          <option value="off">已停用</option>
+          <option value="deleted">已删除</option>
+        </select>
+        <button class="btn btn-primary btn-sm" id="fBeanSearch">搜索</button>
+        <button class="btn btn-sm" id="fBeanReset">重置</button>
+      </div>
+
+      <table class="table" id="tblBeans">
+        <thead>
+          <tr>
+            <th class="col-num">#</th>
+            <th>触点场景</th><th>说明</th><th>赠送荟豆</th><th>生效城市</th><th>状态</th><th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="tbodyBeans"></tbody>
+      </table>
+      <div class="f-tip" style="margin-top:14px;">* 灰色行 = 该触点规则已停用，会员触发将不再发放；已停用规则可执行「删除」，删除后状态为「已删除」，默认不在列表展示，可通过状态筛选查看。</div>
+    </div>
+  </div>
+
+  <!-- ===== 页：主理人荟豆激励 ===== -->
+  <div class="page hidden" id="page-host">
+    <div class="page-head" style="margin-bottom:18px;">
+      <div><h1>主理人荟豆激励</h1><div class="sub">由城市公司统一配置，覆盖主理人从认证、发布、举办到任务的成长链路。</div></div>
+      <div class="exchange-note" title="荟豆兑换比例">200 荟豆 = 1 元</div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-card"><div class="label">已启用激励规则</div><div class="value" id="statEnabledHost">4<span class="unit">/ 4 项</span></div></div>
+      <div class="stat-card accent"><div class="label">累计发放荟豆</div><div class="value">45,320<span class="unit">荟豆</span></div></div>
+      <div class="stat-card"><div class="label">覆盖城市</div><div class="value">8<span class="unit">城</span></div></div>
+    </div>
+
+    <div class="card">
+      <div class="page-head">
+        <div><h2 style="font-size:16px;font-weight:700;color:#111;">主理人荟豆激励 · 规则<span id="hostCount" style="margin-left:6px;color:var(--muted);font-weight:400;font-size:13px;"></span></h2><div class="sub">由城市公司统一配置，覆盖主理人从认证、发布、举办到任务的完整成长链路。</div></div>
+        <div class="actions"><button class="btn btn-primary" id="addHostRule">＋ 新增激励节点</button></div>
+      </div>
+
+      <div class="filterbar">
+        <span class="f-label">激励节点</span>
+        <input class="ipt" id="fHostKw" placeholder="节点名称关键词" style="width:200px;">
+        <span class="f-label">奖励类型</span>
+        <select class="ipt" id="fHostType">
+          <option value="all">全部类型</option>
+          <option value="认证奖励">认证奖励</option>
+          <option value="任务奖励">任务奖励</option>
+          <option value="阶梯奖励">阶梯奖励</option>
+        </select>
+        <span class="f-label">生效城市</span>
+        <select class="ipt" id="fHostCity"><option value="all">全部城市</option></select>
+        <span class="f-label">状态</span>
+        <select class="ipt" id="fHostStatus">
+          <option value="all">全部</option>
+          <option value="on">已启用</option>
+          <option value="off">已停用</option>
+          <option value="deleted">已删除</option>
+        </select>
+        <button class="btn btn-primary btn-sm" id="fHostSearch">搜索</button>
+        <button class="btn btn-sm" id="fHostReset">重置</button>
+      </div>
+
+      <table class="table" id="tblHost">
+        <thead>
+          <tr>
+            <th class="col-num">#</th>
+            <th>激励节点</th><th>奖励类型</th><th>奖励值</th><th>生效城市</th><th>状态</th><th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="tbodyHost"></tbody>
+      </table>
+      <div class="f-tip" style="margin-top:14px;">* 主理人荟豆激励由城市公司配置；认证奖励、任务奖励、阶梯奖励（按成功举办场次分档发放）可独立开关；已停用规则可执行「删除」，删除后默认不在列表展示，可通过状态筛选查看。</div>
+    </div>
+  </div>
+
+  <div class="page hidden" id="page-placeholder">
+    <div class="card"><div class="page-head"><div><h1>功能建设中</h1><div class="sub">该页面为占位，请回到「激励配置」查看完整原型。</div></div></div></div>
+  </div>
+
+</main>
+
+<!-- ============ 规则配置弹层 ============ -->
+<div class="mask" id="ruleMask">
+  <div class="dialog">
+    <div class="dialog-head">
+      <h3 id="ruleTitle">编辑规则</h3>
+      <span class="close" id="ruleClose">×</span>
+    </div>
+    <div class="dialog-body" id="ruleBody"></div>
+    <div class="dialog-foot">
+      <button class="btn" id="ruleCancel">取消</button>
+      <button class="btn btn-primary" id="ruleSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 删除确认弹层 ============ -->
+<div class="mask" id="confirmMask">
+  <div class="dialog" style="width:420px;">
+    <div class="dialog-head">
+      <h3>确认删除</h3>
+      <span class="close" id="confirmClose">×</span>
+    </div>
+    <div class="dialog-body" id="confirmMsg" style="font-size:13px;color:var(--body);line-height:1.8;"></div>
+    <div class="dialog-foot">
+      <button class="btn" id="confirmCancel">取消</button>
+      <button class="btn btn-primary" id="confirmOk">确认删除</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 提示 ============ -->
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ================= 数据模型 ================= */
+  var CITIES = ['深圳','上海','广州','泉州','漳州','杭州','南京','武汉'];
+
+  // 会员赠送荟豆触点（统一赠送规则）
+  var beanRules = [
+    { id: 1, name: '加入社群', desc: '会员首次加入任一社群', beans: 200, on: true,
+      scope: ['深圳','上海','广州','泉州','漳州','杭州','南京','武汉'] },
+    { id: 2, name: '分享社群海报', desc: '会员分享社群海报并生成有效传播', beans: 50, on: true,
+      scope: ['深圳','上海','广州','泉州','漳州','杭州','南京','武汉'] },
+    { id: 3, name: '参加社群活动', desc: '会员报名并实际到场参加社群活动', beans: 300, on: true,
+      scope: ['深圳','上海','广州','泉州','漳州','杭州','南京','武汉'] },
+    { id: 4, name: '提交活动评价', desc: '活动结束后会员提交有效评价', beans: 100, on: false,
+      scope: ['深圳','上海','广州','泉州','漳州','杭州','南京','武汉'] },
+    { id: 5, name: '完成首单消费', desc: '会员首次在平台完成支付（示例扩展触点）', beans: 500, on: false,
+      scope: ['深圳','上海','广州'] }
+  ];
+
+  // 主理人荟豆激励节点（奖励类型：认证奖励 / 任务奖励 / 阶梯奖励）
+  var hostRules = [
+    { id: 101, name: '认证成功成为主理人', type: '认证奖励', val: 1000, on: true,
+      scope: ['深圳','上海','广州','泉州','漳州','杭州','南京','武汉'] },
+    { id: 102, name: '发布活动', type: '任务奖励', val: 200, on: true,
+      scope: ['深圳','上海','广州','泉州','漳州','杭州','南京','武汉'] },
+    { id: 103, name: '成功举办活动', type: '阶梯奖励', tiers: [
+      { n: 3, val: 300 }, { n: 5, val: 800 }, { n: 10, val: 1800 }
+    ], on: true,
+      scope: ['深圳','上海','广州','泉州','漳州','杭州','南京','武汉'] },
+    { id: 104, name: '完成主理人任务', type: '任务奖励', val: 150, on: false,
+      scope: ['深圳','上海','广州','泉州','漳州','杭州'] }
+  ];
+
+  var state = { page: 'beans', editing: null, editingType: null };
+
+  /* ================= 变更记录（操作日志） ================= */
+  var OPERATOR = '蓝莓城市运营';
+  function seedLogs(arr, entries) {
+    arr.forEach(function (r) {
+      r.logs = (entries[r.id] || []).map(function (e) {
+        return { t: e[0], user: OPERATOR, act: e[1], detail: e[2] };
+      }).reverse();
+    });
+  }
+  seedLogs(beanRules, {
+    1: [
+      ['2026-11-20 10:32', '创建', '初始配置：赠送 200 荟豆，全部 8 城生效'],
+      ['2026-12-05 15:41', '编辑', '赠送荟豆 180 → 200']
+    ],
+    2: [['2026-11-20 10:35', '创建', '初始配置：赠送 50 荟豆，全部 8 城生效']],
+    3: [
+      ['2026-11-20 10:38', '创建', '初始配置：赠送 260 荟豆，全部 8 城生效'],
+      ['2026-12-08 14:20', '编辑', '赠送荟豆 260 → 300']
+    ],
+    4: [
+      ['2026-11-21 09:12', '创建', '初始配置：赠送 100 荟豆，全部 8 城生效'],
+      ['2026-12-15 16:44', '停用', '列表行内开关切换，即时生效']
+    ],
+    5: [
+      ['2026-11-28 11:26', '创建', '初始配置：赠送 500 荟豆，全部 8 城生效'],
+      ['2026-12-02 10:05', '编辑', '生效城市 8 城 → 3 城（深圳、上海、广州）'],
+      ['2026-12-18 09:40', '停用', '列表行内开关切换，即时生效']
+    ]
+  });
+  seedLogs(hostRules, {
+    101: [
+      ['2026-11-22 11:05', '创建', '认证奖励 · 奖励值 800 荟豆，全部 8 城生效'],
+      ['2026-12-06 15:52', '编辑', '奖励值 800 → 1000']
+    ],
+    102: [
+      ['2026-11-22 11:10', '创建', '任务奖励 · 奖励值 150 荟豆，全部 8 城生效'],
+      ['2026-12-09 10:33', '编辑', '奖励值 150 → 200']
+    ],
+    103: [
+      ['2026-11-22 11:15', '创建', '阶梯奖励 · 初始档位 满 3 场 200 / 满 8 场 600'],
+      ['2026-12-11 14:08', '编辑', '档位调整为 满 3 场 300 / 满 5 场 800 / 满 10 场 1800']
+    ],
+    104: [
+      ['2026-11-25 09:30', '创建', '任务奖励 · 奖励值 150 荟豆，全部 8 城生效'],
+      ['2026-12-03 17:22', '编辑', '生效城市 8 城 → 6 城'],
+      ['2026-12-16 10:15', '停用', '列表行内开关切换，即时生效']
+    ]
+  });
+  function nowStr() {
+    var d = new Date();
+    function p2(x) { return (x < 10 ? '0' : '') + x; }
+    return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
+  }
+  function addLog(r, act, detail) {
+    if (!r.logs) r.logs = [];
+    r.logs.unshift({ t: nowStr(), user: OPERATOR, act: act, detail: detail });
+  }
+  function logsHtml(logs) {
+    var list = (!logs || !logs.length)
+      ? '<div class="log-empty">暂无变更记录</div>'
+      : logs.map(function (l) {
+          return '<div class="log-item"><span class="log-time">' + esc(l.t) + '</span><span class="log-act">' + esc(l.act) + '</span><span class="log-user">' + esc(l.user) + '</span><span class="log-detail">' + esc(l.detail) + '</span></div>';
+        }).join('');
+    return '<div class="log-box"><div class="log-title">变更记录</div><div class="log-list">' + list + '</div></div>';
+  }
+
+  var newRuleScope = [];
+  var editScopeCopy = [];
+  var filters = {
+    beans: { kw: '', city: 'all', status: 'all' },
+    host: { kw: '', rtype: 'all', city: 'all', status: 'all' }
+  };
+  var pendingDelete = null;
+
+  /* ================= 工具 ================= */
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c];
+    });
+  }
+  function $(id) { return document.getElementById(id); }
+  var toastTimer = null;
+  function toast(msg, type) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.className = 'toast show' + (type ? ' ' + type : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.className = 'toast'; }, 2600);
+  }
+  function fmtScope(scope) {
+    if (scope.length === CITIES.length) return '全部城市(' + scope.length + ')';
+    if (scope.length <= 3) return scope.join('、');
+    return scope.slice(0, 3).join('、') + ' 等 ' + scope.length + ' 城';
+  }
+
+  /* ================= 筛选 ================= */
+  function getFiltered(type) {
+    var f = filters[type];
+    var list = type === 'beans' ? beanRules : hostRules;
+    return list.filter(function (r) {
+      if (r.deleted) {
+        if (f.status !== 'deleted') return false;
+      } else {
+        if (f.status === 'deleted') return false;
+        if (f.status !== 'all' && f.status !== (r.on ? 'on' : 'off')) return false;
+      }
+      if (f.kw) {
+        var hay = (r.name || '') + ' ' + (r.desc || '');
+        if (hay.indexOf(f.kw) === -1) return false;
+      }
+      if (f.city !== 'all' && r.scope.indexOf(f.city) === -1) return false;
+      if (type === 'host' && f.rtype !== 'all' && r.type !== f.rtype) return false;
+      return true;
+    });
+  }
+
+  function rowClass(r) {
+    return r.deleted ? 'deleted' : (r.on ? '' : 'off');
+  }
+
+  function statusCellHtml(r) {
+    if (r.deleted) return '<span class="tag tag-gray">已删除</span>';
+    return '<div style="display:flex;align-items:center;justify-content:flex-start;">' +
+      '<label class="switch" title="' + (r.on ? '停用' : '启用') + '"><input type="checkbox" ' + (r.on ? 'checked' : '') + ' data-act="toggle"><span class="slider"></span></label>' +
+      '<span class="status ' + (r.on ? 'on' : 'off') + '" style="margin-left:8px;"><span class="dot"></span>' + (r.on ? '已启用' : '已停用') + '</span>' +
+    '</div>';
+  }
+
+  function actionCellHtml(r) {
+    if (r.deleted) return '<span style="color:var(--faint);">—</span>';
+    var html = '<button class="btn btn-sm" data-act="edit">编辑</button>';
+    if (!r.on) html += '<span class="lnk-danger" data-act="del" style="margin-left:12px;">删除</span>';
+    return html;
+  }
+
+  /* ================= 渲染：会员荟豆表 ================= */
+  function renderBeans() {
+    var list = getFiltered('beans');
+    var rows = list.length ? list.map(function (r, i) {
+      var scopeChips = r.scope.length <= 3
+        ? r.scope.map(function (c) { return '<span class="tag tag-blue" style="margin:2px;">' + esc(c) + '</span>'; }).join('')
+        : '<span class="tag tag-blue" style="margin:2px;">' + esc(fmtScope(r.scope)) + '</span>';
+      return '<tr class="' + rowClass(r) + '" data-id="' + r.id + '">' +
+        '<td class="col-num">' + (i + 1) + '</td>' +
+        '<td><span class="cell-name">' + esc(r.name) + '</span></td>' +
+        '<td><div class="cell-desc">' + esc(r.desc) + '</div></td>' +
+        '<td><span class="beans"><span class="num">' + esc(String(r.beans)) + '</span><span class="unit">荟豆</span></span></td>' +
+        '<td><div style="display:flex;flex-wrap:wrap;gap:2px;max-width:220px;">' + scopeChips + '</div></td>' +
+        '<td>' + statusCellHtml(r) + '</td>' +
+        '<td>' + actionCellHtml(r) + '</td>' +
+      '</tr>';
+    }).join('') : '<tr><td colspan="7" class="empty-cell">暂无匹配的触点规则</td></tr>';
+    $('tbodyBeans').innerHTML = rows;
+    $('beanCount').textContent = '（' + list.length + ' / ' + beanRules.length + '）';
+  }
+
+  /* ================= 渲染：主理人表 ================= */
+  function renderHost() {
+    var typeMap = { '认证奖励':'tag-gold','任务奖励':'tag-blue','阶梯奖励':'tag-green' };
+    var list = getFiltered('host');
+    var rows = list.length ? list.map(function (r, i) {
+      var valCell = r.type === '阶梯奖励'
+        ? '<div style="line-height:1.8;">' + r.tiers.map(function (t) {
+            return '<div>满 ' + t.n + ' 场发 <span class="beans"><span class="num">' + esc(String(t.val)) + '</span><span class="unit">荟豆</span></span></div>';
+          }).join('') + '</div>'
+        : '<span class="beans"><span class="num">' + esc(String(r.val)) + '</span><span class="unit">荟豆</span></span>';
+      var scopeChips = r.scope.length <= 3
+        ? r.scope.map(function (c) { return '<span class="tag tag-blue" style="margin:2px;">' + esc(c) + '</span>'; }).join('')
+        : '<span class="tag tag-blue" style="margin:2px;">' + esc(fmtScope(r.scope)) + '</span>';
+      return '<tr class="' + rowClass(r) + '" data-id="' + r.id + '">' +
+        '<td class="col-num">' + (i + 1) + '</td>' +
+        '<td><span class="cell-name">' + esc(r.name) + '</span></td>' +
+        '<td><span class="tag ' + (typeMap[r.type] || 'tag-gray') + '">' + esc(r.type) + '</span></td>' +
+        '<td>' + valCell + '</td>' +
+        '<td><div style="display:flex;flex-wrap:wrap;gap:2px;max-width:220px;">' + scopeChips + '</div></td>' +
+        '<td>' + statusCellHtml(r) + '</td>' +
+        '<td>' + actionCellHtml(r) + '</td>' +
+      '</tr>';
+    }).join('') : '<tr><td colspan="7" class="empty-cell">暂无匹配的激励节点</td></tr>';
+    $('tbodyHost').innerHTML = rows;
+    $('hostCount').textContent = '（' + list.length + ' / ' + hostRules.length + '）';
+  }
+
+  /* ================= 阶梯档位编辑（主理人荟豆激励弹层） ================= */
+  function tierRowsHtml(tiers) {
+    return tiers.map(function (t) {
+      return '<div class="tier-row' + (tiers.length === 1 ? ' solo' : '') + '">' +
+        '<span class="t-txt">满</span>' +
+        '<input class="ipt tier-n" type="number" min="1" value="' + t.n + '">' +
+        '<span class="t-txt">场发</span>' +
+        '<input class="beans-input tier-val" type="number" min="10" step="10" value="' + t.val + '">' +
+        '<span class="t-txt">荟豆</span>' +
+        '<span class="tier-yuan">（' + (t.val / 200).toFixed(2) + ' 元）</span>' +
+        '<span class="tier-del">删除</span>' +
+      '</div>';
+    }).join('');
+  }
+
+  function refreshTierSolo() {
+    var rows = document.querySelectorAll('#tierList .tier-row');
+    rows.forEach(function (row) { row.classList.toggle('solo', rows.length === 1); });
+  }
+
+  function bindTierEditor(r) {
+    var list = $('tierList');
+    if (!list) return;
+
+    list.addEventListener('click', function (e) {
+      if (e.target.classList.contains('tier-del')) {
+        e.target.closest('.tier-row').remove();
+        refreshTierSolo();
+      }
+    });
+
+    list.addEventListener('input', function (e) {
+      if (e.target.classList.contains('tier-val')) {
+        var v = parseFloat(e.target.value);
+        var yuan = (!isNaN(v) && v > 0) ? (v / 200).toFixed(2) : '0.00';
+        e.target.closest('.tier-row').querySelector('.tier-yuan').textContent = '（' + yuan + ' 元）';
+      }
+    });
+
+    $('tierAdd').addEventListener('click', function () {
+      var rows = list.querySelectorAll('.tier-row');
+      var lastN = 0;
+      if (rows.length) {
+        var lastV = parseInt(rows[rows.length - 1].querySelector('.tier-n').value, 10);
+        if (!isNaN(lastV)) lastN = lastV;
+      }
+      var tmp = document.createElement('div');
+      tmp.innerHTML = tierRowsHtml([{ n: lastN + 5, val: 100 }]);
+      list.appendChild(tmp.firstChild);
+      refreshTierSolo();
+      list.lastChild.querySelector('.tier-n').focus();
+    });
+  }
+
+  function collectTiers() {
+    var tiers = [];
+    var rows = document.querySelectorAll('#tierList .tier-row');
+    rows.forEach(function (row) {
+      tiers.push({
+        n: parseInt(row.querySelector('.tier-n').value, 10),
+        val: parseInt(row.querySelector('.tier-val').value, 10)
+      });
+    });
+    return tiers;
+  }
+
+  /* ================= 规则配置弹层 ================= */
+  function openRule(type, id) {
+    var list = type === 'beans' ? beanRules : hostRules;
+    var r = null;
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) { r = list[i]; break; }
+    if (!r) return;
+    state.editing = id; state.editingType = type;
+
+    $('ruleTitle').textContent = (type === 'beans' ? '编辑会员触点规则' : '编辑主理人荟豆激励规则');
+
+    var isBeans = type === 'beans';
+    var body = '<div class="f-row"><div class="f-label">' + (isBeans ? '触点场景' : '激励节点') + '</div>' +
+      '<div class="f-control"><div style="font-size:14px;font-weight:600;line-height:32px;">' + esc(r.name) + '</div></div></div>';
+
+    if (isBeans) {
+      body += '<div class="f-row"><div class="f-label">说明</div>' +
+        '<div class="f-control"><div style="font-size:13px;color:var(--muted);line-height:32px;">' + esc(r.desc) + '</div></div></div>';
+      body += '<div class="f-row"><div class="f-label"><span class="req">*</span>赠送荟豆</div>' +
+        '<div class="f-control"><div style="display:flex;align-items:center;gap:8px;">' +
+        '<input class="beans-input" type="number" min="0" step="10" value="' + r.beans + '" id="editBeans">' +
+        '<span class="beans-suffix">荟豆 / 次（首次触发）</span></div>' +
+        '<div class="f-tip">统一赠送规则：同一会员同一触点仅发放一次。当前数值约等于 ' + (r.beans / 200).toFixed(2) + ' 元。</div></div></div>';
+    } else {
+      var typeMap = { '认证奖励':'tag-gold','任务奖励':'tag-blue','阶梯奖励':'tag-green' };
+      body += '<div class="f-row"><div class="f-label">奖励类型</div>' +
+        '<div class="f-control" style="line-height:32px;"><span class="tag ' + (typeMap[r.type] || 'tag-gray') + '">' + esc(r.type) + '</span></div></div>';
+
+      if (r.type === '阶梯奖励') {
+        body += '<div class="f-row"><div class="f-label"><span class="req">*</span>阶梯档位</div>' +
+          '<div class="f-control"><div id="tierList">' + tierRowsHtml(r.tiers) + '</div>' +
+          '<button class="tier-add" type="button" id="tierAdd">＋ 添加档位</button>' +
+          '<div class="f-tip">阶梯奖励按「成功举办活动的场次」阶梯发放；命中即发放对应档位荟豆，每个档位仅发放一次（档位幂等）。</div></div></div>';
+      } else {
+        body += '<div class="f-row"><div class="f-label"><span class="req">*</span>奖励值</div>' +
+          '<div class="f-control"><div style="display:flex;align-items:center;gap:8px;">' +
+          '<input class="beans-input" type="number" min="0" step="10" value="' + r.val + '" id="editVal">' +
+          '<span class="beans-suffix">荟豆</span></div><div class="f-tip">约等于 ' + (r.val / 200).toFixed(2) + ' 元。</div></div></div>';
+      }
+    }
+
+    body += '<div class="f-row"><div class="f-label"><span class="req">*</span>启用状态</div>' +
+      '<div class="f-control"><label class="switch"><input type="checkbox" id="editOn" ' + (r.on ? 'checked' : '') + '><span class="slider"></span></label></div></div>';
+
+    body += scopeRowMarkup(r.scope.slice());
+    body += logsHtml(r.logs);
+
+    $('ruleBody').innerHTML = body;
+    $('ruleMask').classList.add('show');
+
+    editScopeCopy = r.scope.slice();
+    bindScopeChips(editScopeCopy);
+
+    if (type === 'host' && r.type === '阶梯奖励') bindTierEditor(r);
+  }
+
+  /* ================= 新增触点场景弹层 ================= */
+  function scopeRowMarkup(scope) {
+    return '<div class="f-row"><div class="f-label"><span class="req">*</span>生效城市</div>' +
+      '<div class="f-control"><div class="scope-city-list" id="editScope">' +
+        CITIES.map(function (c) {
+          var on = scope.indexOf(c) > -1;
+          return '<div class="city-chip' + (on ? ' on' : '') + '" data-city="' + esc(c) + '">' + esc(c) + (on ? '<span class="n">✓</span>' : '') + '</div>';
+        }).join('') +
+      '</div><div class="f-tip">城市级统一配置：勾选的城市内统一生效该规则；可勾选城市以当前账号权限范围为准。</div></div></div>';
+  }
+
+  function bindScopeChips(scopeArr) {
+    $('editScope').addEventListener('click', function (e) {
+      var chip = e.target.closest('.city-chip');
+      if (!chip) return;
+      var c = chip.getAttribute('data-city');
+      var idx = scopeArr.indexOf(c);
+      if (idx > -1) { scopeArr.splice(idx, 1); chip.classList.remove('on'); chip.innerHTML = esc(c); }
+      else { scopeArr.push(c); chip.classList.add('on'); chip.innerHTML = esc(c) + '<span class="n">✓</span>'; }
+    });
+  }
+
+  function openNewBean() {
+    state.editing = null; state.editingType = 'newBean';
+    newRuleScope = CITIES.slice();
+
+    $('ruleTitle').textContent = '新增触点场景';
+
+    var body = '<div class="f-row"><div class="f-label"><span class="req">*</span>触点场景</div>' +
+      '<div class="f-control"><input class="ipt" style="width:100%;" id="newName" placeholder="请输入触点场景名称，如：邀请好友加入社群"></div></div>' +
+      '<div class="f-row"><div class="f-label">说明</div>' +
+      '<div class="f-control"><input class="ipt" style="width:100%;" id="newDesc" placeholder="请输入该触点的触发条件说明"></div></div>' +
+      '<div class="f-row"><div class="f-label"><span class="req">*</span>赠送荟豆</div>' +
+      '<div class="f-control"><div style="display:flex;align-items:center;gap:8px;">' +
+      '<input class="beans-input" type="number" min="10" step="10" value="100" id="editBeans">' +
+      '<span class="beans-suffix">荟豆 / 次（首次触发）</span></div>' +
+      '<div class="f-tip" id="newBeansTip">统一赠送规则：同一会员同一触点仅发放一次。当前数值约等于 0.50 元。</div></div></div>';
+
+    body += '<div class="f-row"><div class="f-label"><span class="req">*</span>启用状态</div>' +
+      '<div class="f-control"><label class="switch"><input type="checkbox" id="editOn" checked><span class="slider"></span></label></div></div>';
+
+    body += scopeRowMarkup(newRuleScope);
+
+    $('ruleBody').innerHTML = body;
+    $('ruleMask').classList.add('show');
+
+    bindScopeChips(newRuleScope);
+
+    $('editBeans').addEventListener('input', function () {
+      var v = parseFloat(this.value);
+      var yuan = (!isNaN(v) && v > 0) ? (v / 200).toFixed(2) : '0.00';
+      $('newBeansTip').textContent = '统一赠送规则：同一会员同一触点仅发放一次。当前数值约等于 ' + yuan + ' 元。';
+    });
+  }
+
+  function saveNewBean() {
+    var name = $('newName').value.trim();
+    if (!name) { toast('请输入触点场景名称', 'warn'); return; }
+    var v = parseInt($('editBeans').value, 10);
+    if (isNaN(v) || v < 10) { toast('请输入有效的荟豆数值（不低于 10）', 'warn'); return; }
+    if (newRuleScope.length === 0) { toast('请至少选择一个生效城市', 'warn'); return; }
+
+    var maxId = 0;
+    beanRules.forEach(function (r) { if (r.id > maxId) maxId = r.id; });
+    var newRule = {
+      id: maxId + 1,
+      name: name,
+      desc: $('newDesc').value.trim() || '（待补充说明）',
+      beans: v,
+      on: $('editOn').checked,
+      scope: newRuleScope.slice()
+    };
+    beanRules.push(newRule);
+    addLog(newRule, '创建', '初始配置：赠送 ' + v + ' 荟豆，' + newRuleScope.length + ' 城生效' + (newRule.on ? '' : '，初始为停用'));
+
+    renderBeans();
+    updateEnabledStat('beans');
+    closeRule();
+    toast('新增触点场景「' + name + '」已保存，即时生效', 'success');
+  }
+
+  var newHostType = '任务奖励';
+
+  function hostValueSectionHtml(type) {
+    if (type === '阶梯奖励') {
+      return '<div id="valueSection"><div class="f-row"><div class="f-label"><span class="req">*</span>阶梯档位</div>' +
+        '<div class="f-control"><div id="tierList">' + tierRowsHtml([{ n: 3, val: 100 }]) + '</div>' +
+        '<button class="tier-add" type="button" id="tierAdd">＋ 添加档位</button>' +
+        '<div class="f-tip">阶梯奖励按「成功举办活动的场次」阶梯发放；命中即发放对应档位荟豆，每个档位仅发放一次（档位幂等）。</div></div></div></div>';
+    }
+    return '<div id="valueSection"><div class="f-row"><div class="f-label"><span class="req">*</span>奖励值</div>' +
+      '<div class="f-control"><div style="display:flex;align-items:center;gap:8px;">' +
+      '<input class="beans-input" type="number" min="10" step="10" value="200" id="editVal">' +
+      '<span class="beans-suffix">荟豆</span></div>' +
+      '<div class="f-tip" id="hostValTip">约等于 1.00 元。</div></div></div></div>';
+  }
+
+  function bindHostValueSection(type) {
+    if (type === '阶梯奖励') { bindTierEditor(null); return; }
+    var vi = $('editVal');
+    if (vi) vi.addEventListener('input', function () {
+      var v = parseFloat(this.value);
+      var yuan = (!isNaN(v) && v > 0) ? (v / 200).toFixed(2) : '0.00';
+      $('hostValTip').textContent = '约等于 ' + yuan + ' 元。';
+    });
+  }
+
+  function openNewHost() {
+    state.editing = null; state.editingType = 'newHost';
+    newRuleScope = CITIES.slice();
+    newHostType = '任务奖励';
+
+    $('ruleTitle').textContent = '新增激励节点';
+
+    var body = '<div class="f-row"><div class="f-label"><span class="req">*</span>激励节点</div>' +
+      '<div class="f-control"><input class="ipt" style="width:100%;" id="newHostName" placeholder="请输入激励节点名称，如：开设主理人专场活动"></div></div>' +
+      '<div class="f-row"><div class="f-label"><span class="req">*</span>奖励类型</div>' +
+      '<div class="f-control"><div class="scope-city-list" id="typeChips">' +
+        ['认证奖励','任务奖励','阶梯奖励'].map(function (t) {
+          return '<div class="city-chip' + (t === newHostType ? ' on' : '') + '" data-type="' + t + '">' + t + (t === newHostType ? '<span class="n">✓</span>' : '') + '</div>';
+        }).join('') +
+      '</div><div class="f-tip">认证奖励一次性发放；任务奖励按次发放；阶梯奖励按举办场次分档发放。</div></div></div>' +
+      '<div id="valueWrap">' + hostValueSectionHtml(newHostType) + '</div>';
+
+    body += '<div class="f-row"><div class="f-label"><span class="req">*</span>启用状态</div>' +
+      '<div class="f-control"><label class="switch"><input type="checkbox" id="editOn" checked><span class="slider"></span></label></div></div>';
+
+    body += scopeRowMarkup(newRuleScope);
+
+    $('ruleBody').innerHTML = body;
+    $('ruleMask').classList.add('show');
+
+    bindScopeChips(newRuleScope);
+    bindHostValueSection(newHostType);
+
+    $('typeChips').addEventListener('click', function (e) {
+      var chip = e.target.closest('.city-chip');
+      if (!chip) return;
+      var t = chip.getAttribute('data-type');
+      if (t === newHostType) return;
+      newHostType = t;
+      this.querySelectorAll('.city-chip').forEach(function (c) {
+        var on = c.getAttribute('data-type') === t;
+        c.classList.toggle('on', on);
+        c.innerHTML = esc(c.getAttribute('data-type')) + (on ? '<span class="n">✓</span>' : '');
+      });
+      $('valueWrap').innerHTML = hostValueSectionHtml(t);
+      bindHostValueSection(t);
+    });
+  }
+
+  function saveNewHost() {
+    var name = $('newHostName').value.trim();
+    if (!name) { toast('请输入激励节点名称', 'warn'); return; }
+    if (newRuleScope.length === 0) { toast('请至少选择一个生效城市', 'warn'); return; }
+
+    var rule = { id: 0, name: name, type: newHostType, on: $('editOn').checked, scope: newRuleScope.slice() };
+
+    if (newHostType === '阶梯奖励') {
+      var tiers = collectTiers();
+      if (tiers.length === 0) { toast('请至少保留一个阶梯档位', 'warn'); return; }
+      var invalid = tiers.some(function (t) { return isNaN(t.n) || t.n < 1 || isNaN(t.val) || t.val < 10; });
+      if (invalid) { toast('请输入有效的档位：场次 ≥ 1，奖励 ≥ 10 荟豆', 'warn'); return; }
+      var seen = {}, dup = false;
+      tiers.forEach(function (t) { if (seen[t.n]) dup = true; seen[t.n] = true; });
+      if (dup) { toast('阶梯档位的场次不能重复', 'warn'); return; }
+      tiers.sort(function (a, b) { return a.n - b.n; });
+      rule.tiers = tiers;
+    } else {
+      var v = parseInt($('editVal').value, 10);
+      if (isNaN(v) || v < 10) { toast('请输入有效的奖励值（不低于 10 荟豆）', 'warn'); return; }
+      rule.val = v;
+    }
+
+    var maxId = 0;
+    hostRules.forEach(function (r) { if (r.id > maxId) maxId = r.id; });
+    rule.id = maxId + 1;
+    hostRules.push(rule);
+    var tierStr = rule.tiers
+      ? rule.tiers.map(function (t) { return '满 ' + t.n + ' 场 ' + t.val; }).join(' / ')
+      : null;
+    addLog(rule, '创建', (tierStr ? '阶梯奖励 · 档位 ' + tierStr : newHostType + ' · 奖励值 ' + rule.val + ' 荟豆') +
+      '，' + newRuleScope.length + ' 城生效' + (rule.on ? '' : '，初始为停用'));
+
+    renderHost();
+    updateEnabledStat('host');
+    closeRule();
+    toast('新增激励节点「' + name + '」已保存，即时生效', 'success');
+  }
+
+  function closeRule() { $('ruleMask').classList.remove('show'); }
+
+  function saveRule() {
+    if (state.editingType === 'newBean') { saveNewBean(); return; }
+    if (state.editingType === 'newHost') { saveNewHost(); return; }
+    var type = state.editingType;
+    var list = type === 'beans' ? beanRules : hostRules;
+    var r = null;
+    for (var i = 0; i < list.length; i++) if (list[i].id === state.editing) { r = list[i]; break; }
+    if (!r) return;
+
+    var oldBeans = r.beans, oldVal = r.val, oldOn = r.on, oldScopeLen = r.scope.length;
+    var oldTiers = r.tiers ? r.tiers.map(function (t) { return { n: t.n, val: t.val }; }) : null;
+
+    if (type === 'beans') {
+      var v = parseInt($('editBeans').value, 10);
+      if (isNaN(v) || v < 0) { toast('请输入有效的荟豆数值', 'warn'); return; }
+      r.beans = v;
+    } else {
+      if (r.type === '阶梯奖励') {
+        var tiers = collectTiers();
+        if (tiers.length === 0) { toast('请至少保留一个阶梯档位', 'warn'); return; }
+        var invalid = tiers.some(function (t) { return isNaN(t.n) || t.n < 1 || isNaN(t.val) || t.val < 10; });
+        if (invalid) { toast('请输入有效的档位：场次 ≥ 1，奖励 ≥ 10 荟豆', 'warn'); return; }
+        var seen = {}, dup = false;
+        tiers.forEach(function (t) { if (seen[t.n]) dup = true; seen[t.n] = true; });
+        if (dup) { toast('阶梯档位的场次不能重复', 'warn'); return; }
+        tiers.sort(function (a, b) { return a.n - b.n; });
+        r.tiers = tiers;
+      } else {
+        var vv = parseInt($('editVal').value, 10);
+        if (isNaN(vv) || vv < 0) { toast('请输入有效的奖励值', 'warn'); return; }
+        r.val = vv;
+      }
+    }
+    r.on = $('editOn').checked;
+    if (editScopeCopy.length === 0) { toast('请至少选择一个生效城市', 'warn'); return; }
+    r.scope = editScopeCopy.slice();
+
+    var parts = [];
+    if (type === 'beans' && r.beans !== oldBeans) parts.push('赠送荟豆 ' + oldBeans + ' → ' + r.beans);
+    if (type === 'host') {
+      if (r.type === '阶梯奖励') {
+        var newTierStr = r.tiers.map(function (t) { return '满 ' + t.n + ' 场 ' + t.val; }).join(' / ');
+        var oldTierStr = oldTiers.map(function (t) { return '满 ' + t.n + ' 场 ' + t.val; }).join(' / ');
+        if (newTierStr !== oldTierStr) parts.push('档位调整为 ' + newTierStr);
+      } else if (r.val !== oldVal) {
+        parts.push('奖励值 ' + oldVal + ' → ' + r.val);
+      }
+    }
+    if (r.on !== oldOn) parts.push('启用状态 ' + (oldOn ? '已启用' : '已停用') + ' → ' + (r.on ? '已启用' : '已停用'));
+    if (r.scope.length !== oldScopeLen) parts.push('生效城市 ' + oldScopeLen + ' 城 → ' + r.scope.length + ' 城');
+    addLog(r, '编辑', parts.length ? parts.join('；') : '保存规则（内容未变更）');
+
+    if (type === 'beans') renderBeans(); else renderHost();
+    updateEnabledStat(type);
+    closeRule();
+    toast('规则已保存，即时生效', 'success');
+  }
+
+  function updateEnabledStat(type) {
+    var list = type === 'beans' ? beanRules : hostRules;
+    var visible = list.filter(function (r) { return !r.deleted; });
+    var enabled = visible.filter(function (r) { return r.on; }).length;
+    var id = type === 'beans' ? 'statEnabledBeans' : 'statEnabledHost';
+    var el = $(id);
+    if (el) el.innerHTML = enabled + '<span class="unit">/ ' + visible.length + ' 项</span>';
+  }
+
+  /* ================= 删除流程 ================= */
+  function askDelete(type, id) {
+    var list = type === 'beans' ? beanRules : hostRules;
+    var r = null;
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) { r = list[i]; break; }
+    if (!r) return;
+    pendingDelete = { type: type, id: id };
+    var typeName = type === 'beans' ? '触点场景' : '激励节点';
+    $('confirmMsg').innerHTML = '确认删除' + typeName + '「<b>' + esc(r.name) + '」</b>？<br>' +
+      '删除后该规则状态为「已删除」，默认不在列表展示，可通过状态筛选「已删除」查看；已删除规则不支持恢复与物理清除。';
+    $('confirmMask').classList.add('show');
+  }
+
+  function doDelete() {
+    if (!pendingDelete) return;
+    var type = pendingDelete.type;
+    var list = type === 'beans' ? beanRules : hostRules;
+    var r = null;
+    for (var i = 0; i < list.length; i++) if (list[i].id === pendingDelete.id) { r = list[i]; break; }
+    pendingDelete = null;
+    $('confirmMask').classList.remove('show');
+    if (!r) return;
+    r.deleted = true;
+    r.on = false;
+    addLog(r, '删除', '软删除：状态置为「已删除」，默认不在列表展示，不支持恢复与物理清除');
+    if (type === 'beans') renderBeans(); else renderHost();
+    updateEnabledStat(type);
+    toast('已删除「' + r.name + '」，可通过状态筛选「已删除」查看', '');
+  }
+
+  function closeConfirm() { pendingDelete = null; $('confirmMask').classList.remove('show'); }
+
+  /* ================= 页面路由 ================= */
+  function setCrumb(name) {
+    var c = $('crumb');
+    if (name === 'home') c.innerHTML = '<span class="cur">首页</span>';
+    else if (name === 'beans') c.innerHTML = '激励配置<span class="sep">/</span><span class="cur">会员荟豆激励</span>';
+    else if (name === 'host') c.innerHTML = '激励配置<span class="sep">/</span><span class="cur">主理人荟豆激励</span>';
+    else c.innerHTML = '<span class="cur">功能建设中</span>';
+  }
+
+  function showPage(name) {
+    state.page = name;
+    ['home','beans','host','placeholder'].forEach(function (p) {
+      var el = $('page-' + p);
+      if (el) el.classList.add('hidden');
+    });
+    if (name === 'beans') $('page-beans').classList.remove('hidden');
+    else if (name === 'host') $('page-host').classList.remove('hidden');
+    else if (name === 'home') $('page-home').classList.remove('hidden');
+    else $('page-placeholder').classList.remove('hidden');
+    setCrumb(name);
+
+    // 导航高亮
+    document.querySelectorAll('.nav-item').forEach(function (el) {
+      var dp = el.getAttribute('data-page');
+      if (dp && dp === name) el.classList.add('active');
+      else if (dp) el.classList.remove('active');
+    });
+    window.scrollTo(0, 0);
+  }
+
+  /* ================= 事件绑定 ================= */
+  $('nav').addEventListener('click', function (e) {
+    var item = e.target.closest('.nav-item');
+    if (!item) return;
+    var dp = item.getAttribute('data-page');
+    if (dp) { showPage(dp); return; }
+    // 展开/收起
+    var toggle = item.getAttribute('data-toggle');
+    if (toggle) {
+      item.classList.toggle('collapsed');
+      var id = toggle;
+      document.querySelectorAll('[data-toggle="' + id + '"] ~ .nav-sub').forEach(function (sub) {
+        sub.style.display = item.classList.contains('collapsed') ? 'none' : 'flex';
+      });
+    }
+  });
+
+  // 空白导航项 → 占位页
+  document.querySelectorAll('.nav-item').forEach(function (el) {
+    if (!el.getAttribute('data-page') && !el.getAttribute('data-toggle') && !el.classList.contains('nav-sub')) {
+      el.addEventListener('click', function () { showPage('placeholder'); });
+    }
+  });
+
+  // 列表内联操作（事件委托）
+  function bindTable(id, type) {
+    $(id).addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-act]');
+      if (!btn) return;
+      var tr = e.target.closest('tr');
+      var rid = parseInt(tr.getAttribute('data-id'), 10);
+      var list = type === 'beans' ? beanRules : hostRules;
+      var r = null;
+      for (var i = 0; i < list.length; i++) if (list[i].id === rid) { r = list[i]; break; }
+      if (!r) return;
+      var act = btn.getAttribute('data-act');
+      if (act === 'toggle') {
+        // checkbox 自身已切换，读取其 checked
+        var cb = btn;
+        r.on = cb.checked;
+        addLog(r, r.on ? '启用' : '停用', '列表行内开关切换，即时生效');
+        if (type === 'beans') renderBeans(); else renderHost();
+        updateEnabledStat(type);
+        var typeName = type === 'beans' ? '会员荟豆激励' : '主理人荟豆激励';
+        toast(typeName + ' · ' + r.name + '已' + (r.on ? '启用' : '停用') + '，即时生效', r.on ? 'success' : '');
+      } else if (act === 'edit') {
+        openRule(type, rid);
+      } else if (act === 'del') {
+        askDelete(type, rid);
+      }
+    });
+  }
+  bindTable('tblBeans', 'beans');
+  bindTable('tblHost', 'host');
+
+  // 统计卡单击选中（单选，再点取消）
+  document.querySelectorAll('.stat-grid').forEach(function (grid) {
+    var cards = grid.querySelectorAll('.stat-card');
+    if (cards.length) cards[0].classList.add('selected');
+    cards.forEach(function (card) {
+      card.addEventListener('click', function () {
+        var was = card.classList.contains('selected');
+        cards.forEach(function (c) { c.classList.remove('selected'); });
+        if (!was) card.classList.add('selected');
+      });
+    });
+  });
+
+  // 弹层按钮
+  $('ruleClose').addEventListener('click', closeRule);
+  $('ruleCancel').addEventListener('click', closeRule);
+  $('ruleSave').addEventListener('click', saveRule);
+  $('addBeanRule').addEventListener('click', openNewBean);
+  $('addHostRule').addEventListener('click', openNewHost);
+  $('ruleMask').addEventListener('click', function (e) { if (e.target === $('ruleMask')) closeRule(); });
+
+  // 删除确认弹层
+  $('confirmClose').addEventListener('click', closeConfirm);
+  $('confirmCancel').addEventListener('click', closeConfirm);
+  $('confirmOk').addEventListener('click', doDelete);
+  $('confirmMask').addEventListener('click', function (e) { if (e.target === $('confirmMask')) closeConfirm(); });
+
+  // 筛选：城市下拉选项
+  ['fBeanCity', 'fHostCity'].forEach(function (id) {
+    var sel = $(id);
+    CITIES.forEach(function (c) {
+      var opt = document.createElement('option');
+      opt.value = c; opt.textContent = c;
+      sel.appendChild(opt);
+    });
+  });
+
+  function applyBeanFilters() {
+    filters.beans.kw = $('fBeanKw').value.trim();
+    renderBeans();
+  }
+  function applyHostFilters() {
+    filters.host.kw = $('fHostKw').value.trim();
+    renderHost();
+  }
+
+  $('fBeanSearch').addEventListener('click', applyBeanFilters);
+  $('fBeanKw').addEventListener('keydown', function (e) { if (e.key === 'Enter') applyBeanFilters(); });
+  $('fBeanCity').addEventListener('change', function () { filters.beans.city = this.value; renderBeans(); });
+  $('fBeanStatus').addEventListener('change', function () { filters.beans.status = this.value; renderBeans(); });
+  $('fBeanReset').addEventListener('click', function () {
+    filters.beans = { kw: '', city: 'all', status: 'all' };
+    $('fBeanKw').value = ''; $('fBeanCity').value = 'all'; $('fBeanStatus').value = 'all';
+    renderBeans();
+  });
+
+  $('fHostSearch').addEventListener('click', applyHostFilters);
+  $('fHostKw').addEventListener('keydown', function (e) { if (e.key === 'Enter') applyHostFilters(); });
+  $('fHostType').addEventListener('change', function () { filters.host.rtype = this.value; renderHost(); });
+  $('fHostCity').addEventListener('change', function () { filters.host.city = this.value; renderHost(); });
+  $('fHostStatus').addEventListener('change', function () { filters.host.status = this.value; renderHost(); });
+  $('fHostReset').addEventListener('click', function () {
+    filters.host = { kw: '', rtype: 'all', city: 'all', status: 'all' };
+    $('fHostKw').value = ''; $('fHostType').value = 'all'; $('fHostCity').value = 'all'; $('fHostStatus').value = 'all';
+    renderHost();
+  });
+
+  // ESC 关闭
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { closeRule(); closeConfirm(); }
+  });
+
+  /* ================= 初始化 ================= */
+  renderBeans();
+  renderHost();
+  updateEnabledStat('beans');
+  updateEnabledStat('host');
+  showPage('beans');
+
+  // 左侧「激励配置」默认展开
+  document.querySelector('[data-toggle="menu-inc"]').classList.remove('collapsed');
+
+  toast('欢迎查看「激励配置」后台原型，可切换会员/主理人两套激励规则', '');
+})();
+</script>
+</body>
+</html>
