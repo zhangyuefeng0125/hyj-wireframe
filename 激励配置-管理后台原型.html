@@ -170,6 +170,8 @@ select.ipt { padding-right:26px; }
 .tag-green { background:var(--success-bg); color:var(--success); }
 .tag-gray { background:#f4f4f5; color:var(--muted); }
 .tag-orange { background:#fdf6ec; color:var(--warning); }
+.tag-red { background:#FDECEC; color:var(--danger); }
+.flow-no { font-family:Menlo,Consolas,monospace; font-size:12px; font-weight:600; color:var(--ink); white-space:nowrap; }
 
 /* 荟豆值 */
 .beans { display:inline-flex; align-items:baseline; gap:2px; font-weight:700; color:var(--gold); }
@@ -232,6 +234,9 @@ select.ipt { padding-right:26px; }
 
 /* 表单行 */
 .f-row { display:flex; align-items:flex-start; margin-bottom:16px; }
+.d-row { display:flex; align-items:flex-start; margin-bottom:14px; }
+.d-label { width:112px; flex:none; font-size:13px; color:var(--muted); line-height:22px; padding-top:1px; text-align:left; }
+.d-value { flex:1; min-width:0; font-size:13px; color:var(--ink); line-height:22px; text-align:left; word-break:break-all; overflow-wrap:break-word; }
 .f-label { width:88px; flex:none; text-align:right; padding-right:12px; font-size:13px; color:var(--muted); line-height:32px; white-space:nowrap; }
 .f-label .req { color:var(--danger); margin-right:3px; }
 .f-control { flex:1; min-width:0; }
@@ -382,6 +387,7 @@ select.ipt { padding-right:26px; }
     </div>
     <div class="nav-item nav-sub inc-child active" data-page="beans">会员荟豆激励</div>
     <div class="nav-item nav-sub inc-child" data-page="host">主理人荟豆激励</div>
+    <div class="nav-item nav-sub inc-child" data-page="flow">荟豆发放流水</div>
     <div class="nav-item" data-toggle="menu-perm">
       权限管理
       <svg class="caret" viewBox="0 0 12 12"><path d="M4 3l4 4-4 4" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -508,6 +514,63 @@ select.ipt { padding-right:26px; }
     </div>
   </div>
 
+  <!-- ===== 页：荟豆发放流水 ===== -->
+  <div class="page hidden" id="page-flow">
+    <div class="page-head" style="margin-bottom:18px;">
+      <div><h1>荟豆发放流水</h1><div class="sub">记录触点 / 激励节点触发后的荟豆发放明细，只读可追溯。</div></div>
+      <div class="exchange-note" title="荟豆兑换比例">200 荟豆 = 1 元</div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-card"><div class="label">累计发放笔数</div><div class="value">246<span class="unit">笔</span></div></div>
+      <div class="stat-card accent"><div class="label">累计发放荟豆</div><div class="value">58,180<span class="unit">荟豆</span></div></div>
+      <div class="stat-card"><div class="label">覆盖用户（去重）</div><div class="value">1,024<span class="unit">人</span></div></div>
+    </div>
+
+    <div class="card">
+      <div class="page-head">
+        <div><h2 style="font-size:16px;font-weight:700;color:#111;">发放流水记录<span id="flowCount" style="margin-left:6px;color:var(--muted);font-weight:400;font-size:13px;"></span></h2><div class="sub">按发放时间倒序；失败流水由系统自动重试，幂等键拦截不产生重复发放。</div></div>
+      </div>
+
+      <div class="filterbar">
+        <span class="f-label">关键词</span>
+        <input class="ipt" id="fFlowKw" placeholder="流水号 / 发放对象" style="width:190px;">
+        <span class="f-label">对象类型</span>
+        <select class="ipt" id="fFlowType">
+          <option value="all">全部</option>
+          <option value="会员">会员</option>
+          <option value="主理人">主理人</option>
+        </select>
+        <span class="f-label">触点场景</span>
+        <select class="ipt" id="fFlowScene"><option value="all">全部场景</option></select>
+        <span class="f-label">所属城市</span>
+        <select class="ipt" id="fFlowCity"><option value="all">全部城市</option></select>
+        <span class="f-label">状态</span>
+        <select class="ipt" id="fFlowStatus">
+          <option value="all">全部</option>
+          <option value="ok">发放成功</option>
+          <option value="fail">发放失败</option>
+        </select>
+        <span class="f-label">发放日期</span>
+        <input class="ipt" type="date" id="fFlowDateStart" style="width:132px;">
+        <span style="color:var(--faint);">~</span>
+        <input class="ipt" type="date" id="fFlowDateEnd" style="width:132px;">
+        <button class="btn btn-primary btn-sm" id="fFlowSearch">搜索</button>
+        <button class="btn btn-sm" id="fFlowReset">重置</button>
+      </div>
+
+      <table class="table" id="tblFlow">
+        <thead>
+          <tr>
+            <th>流水号</th><th>发放时间</th><th>发放对象</th><th>触点场景 / 激励节点</th><th>发放荟豆</th><th>所属城市</th><th>状态</th><th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="tbodyFlow"></tbody>
+      </table>
+      <div class="f-tip" style="margin-top:14px;">* 流水为只读记录：发放判定命中后由系统自动写入；非首次触发 / 规则停用等未发放情形静默处理，不产生流水。</div>
+    </div>
+  </div>
+
   <div class="page hidden" id="page-placeholder">
     <div class="card"><div class="page-head"><div><h1>功能建设中</h1><div class="sub">该页面为占位，请回到「激励配置」查看完整原型。</div></div></div></div>
   </div>
@@ -540,6 +603,20 @@ select.ipt { padding-right:26px; }
     <div class="dialog-foot">
       <button class="btn" id="confirmCancel">取消</button>
       <button class="btn btn-primary" id="confirmOk">确认删除</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 发放流水详情弹层 ============ -->
+<div class="mask" id="flowMask">
+  <div class="dialog">
+    <div class="dialog-head">
+      <h3 id="flowTitle">发放流水详情</h3>
+      <span class="close" id="flowClose">×</span>
+    </div>
+    <div class="dialog-body" id="flowBody"></div>
+    <div class="dialog-foot">
+      <button class="btn btn-primary" id="flowOk">关闭</button>
     </div>
   </div>
 </div>
@@ -650,11 +727,96 @@ select.ipt { padding-right:26px; }
     return '<div class="log-box"><div class="log-title">变更记录</div><div class="log-list">' + list + '</div></div>';
   }
 
+  /* ================= 荟豆发放流水（只读记录） ================= */
+  var flowRules = [
+    { no: 'FF20261223154233012', time: '2026-12-23 15:42:33', utype: '会员', user: '阿May', scene: '加入社群', rtype: '统一赠送', beans: 200, city: '上海', status: 'ok', event: '首次加入社群「上海 · 梧桐生活群」', idem: 'USER_20394 + RULE_1', notify: '已推送' },
+    { no: 'FF20261223143107011', time: '2026-12-23 14:31:07', utype: '主理人', user: '林一舟', scene: '成功举办活动', rtype: '阶梯奖励 · 满 5 场', beans: 800, city: '杭州', status: 'ok', event: '累计成功举办第 5 场活动「西湖晨跑」', idem: 'HOST_1021 + RULE_103_T2', notify: '已推送' },
+    { no: 'FF20261223091752009', time: '2026-12-23 09:17:52', utype: '主理人', user: '苏苏', scene: '发布活动', rtype: '任务奖励', beans: 200, city: '漳州', status: 'ok', event: '发布活动「古城探店半日」', idem: 'HOST_1063 + RULE_102', notify: '已推送' },
+    { no: 'FF20261222162239008', time: '2026-12-22 16:22:39', utype: '会员', user: '何叶', scene: '参加社群活动', rtype: '统一赠送', beans: 300, city: '泉州', status: 'fail', event: '到场签到活动「泉州夜市 Walk」', idem: 'USER_21402 + RULE_3', notify: '未推送', failReason: '荟豆账户服务超时，系统自动重试中' },
+    { no: 'FF20261221151046006', time: '2026-12-21 15:10:46', utype: '主理人', user: '大乔', scene: '成功举办活动', rtype: '阶梯奖励 · 满 3 场', beans: 300, city: '深圳', status: 'ok', event: '累计成功举办第 3 场活动「湾区咖啡地图」', idem: 'HOST_1088 + RULE_103_T1', notify: '已推送' },
+    { no: 'FF20261221102033005', time: '2026-12-21 10:20:33', utype: '主理人', user: '周舟', scene: '发布活动', rtype: '任务奖励', beans: 200, city: '南京', status: 'ok', event: '发布活动「颐和路漫步」', idem: 'HOST_1055 + RULE_102', notify: '已推送' },
+    { no: 'FF20261221084402004', time: '2026-12-21 08:44:02', utype: '主理人', user: '林一舟', scene: '认证成功成为主理人', rtype: '认证奖励', beans: 1000, city: '杭州', status: 'ok', event: '主理人认证审核通过', idem: 'HOST_1021 + RULE_101', notify: '已推送' },
+    { no: 'FF20261220143551003', time: '2026-12-20 14:35:51', utype: '会员', user: '陈生', scene: '分享社群海报', rtype: '统一赠送', beans: 50, city: '广州', status: 'ok', event: '分享社群海报并产生有效传播', idem: 'USER_20761 + RULE_2', notify: '已推送' },
+    { no: 'FF20261220101208002', time: '2026-12-20 10:12:08', utype: '会员', user: '阿May', scene: '参加社群活动', rtype: '统一赠送', beans: 300, city: '上海', status: 'ok', event: '到场签到活动「上海 · 城市观鸟」', idem: 'USER_20394 + RULE_3', notify: '已推送' },
+    { no: 'FF20261220093015001', time: '2026-12-20 09:30:15', utype: '会员', user: '小葵', scene: '加入社群', rtype: '统一赠送', beans: 200, city: '深圳', status: 'ok', event: '首次加入社群「深圳 · 湾区生活群」', idem: 'USER_20877 + RULE_1', notify: '已推送' },
+    { no: 'FF20261216110826010', time: '2026-12-16 11:08:26', utype: '会员', user: '小葵', scene: '完成首单消费', rtype: '统一赠送', beans: 500, city: '深圳', status: 'ok', event: '首次在平台完成支付订单', idem: 'USER_20877 + RULE_5', notify: '已推送' },
+    { no: 'FF20261214164012007', time: '2026-12-14 16:40:12', utype: '会员', user: '小鹿', scene: '提交活动评价', rtype: '统一赠送', beans: 100, city: '武汉', status: 'ok', event: '活动结束后提交有效评价', idem: 'USER_21045 + RULE_4', notify: '已推送' }
+  ];
+
+  function getFilteredFlow() {
+    var f = filters.flow;
+    return flowRules.filter(function (r) {
+      if (f.type !== 'all' && r.utype !== f.type) return false;
+      if (f.scene !== 'all' && r.scene !== f.scene) return false;
+      if (f.city !== 'all' && r.city !== f.city) return false;
+      if (f.status !== 'all' && r.status !== f.status) return false;
+      if (f.kw) {
+        var hay = (r.no + ' ' + r.user);
+        if (hay.toLowerCase().indexOf(f.kw.toLowerCase()) === -1) return false;
+      }
+      var day = r.time.slice(0, 10);
+      if (f.ds && day < f.ds) return false;
+      if (f.de && day > f.de) return false;
+      return true;
+    });
+  }
+
+  function renderFlow() {
+    var list = getFilteredFlow();
+    var typeTag = { '会员': 'tag-blue', '主理人': 'tag-gold' };
+    var rows = list.length ? list.map(function (r) {
+      return '<tr data-no="' + esc(r.no) + '">' +
+        '<td><span class="flow-no">' + esc(r.no) + '</span></td>' +
+        '<td style="color:var(--muted);white-space:nowrap;">' + esc(r.time) + '</td>' +
+        '<td><span class="tag ' + (typeTag[r.utype] || 'tag-gray') + '">' + esc(r.utype) + '</span><span style="margin-left:8px;" class="cell-name">' + esc(r.user) + '</span></td>' +
+        '<td><div class="cell-name">' + esc(r.scene) + '</div><div style="font-size:12px;color:var(--muted);margin-top:2px;">' + esc(r.rtype) + '</div></td>' +
+        '<td><span class="beans"><span class="num">' + esc(String(r.beans)) + '</span><span class="unit">荟豆</span></span><div style="font-size:12px;color:var(--muted);margin-top:2px;">' + (r.beans / 200).toFixed(2) + ' 元</div></td>' +
+        '<td><span class="tag tag-blue">' + esc(r.city) + '</span></td>' +
+        '<td>' + (r.status === 'ok'
+          ? '<span class="tag tag-green">发放成功</span>'
+          : '<span class="tag tag-red">发放失败</span>') + '</td>' +
+        '<td><button class="btn btn-sm" data-act="detail">详情</button></td>' +
+      '</tr>';
+    }).join('') : '<tr><td colspan="8" class="empty-cell">暂无匹配的发放流水</td></tr>';
+    $('tbodyFlow').innerHTML = rows;
+    $('flowCount').textContent = '（' + list.length + ' / ' + flowRules.length + '）';
+  }
+
+  function openFlowDetail(no) {
+    var r = null;
+    for (var i = 0; i < flowRules.length; i++) if (flowRules[i].no === no) { r = flowRules[i]; break; }
+    if (!r) return;
+    function row(label, html) {
+      return '<div class="d-row"><div class="d-label">' + label + '</div><div class="d-value">' + html + '</div></div>';
+    }
+    var body =
+      row('流水号', '<span class="flow-no">' + esc(r.no) + '</span>') +
+      row('发放时间', esc(r.time)) +
+      row('发放对象', '<span class="tag ' + (r.utype === '会员' ? 'tag-blue' : 'tag-gold') + '">' + esc(r.utype) + '</span><span style="margin-left:8px;font-weight:600;">' + esc(r.user) + '</span>') +
+      row('触点场景 / 激励节点', esc(r.scene)) +
+      row('奖励类型', esc(r.rtype)) +
+      row('发放荟豆', '<span class="beans"><span class="num">' + esc(String(r.beans)) + '</span><span class="unit">荟豆</span></span><span style="margin-left:8px;color:var(--muted);">（' + (r.beans / 200).toFixed(2) + ' 元）</span>') +
+      row('所属城市', '<span class="tag tag-blue">' + esc(r.city) + '</span>') +
+      row('触发事件', esc(r.event)) +
+      row('幂等键', '<span class="flow-no" style="font-weight:400;white-space:normal;">' + esc(r.idem) + '</span><span style="color:var(--muted);margin-left:8px;font-size:12px;">（同一对象同一规则 / 档位仅发放一次）</span>') +
+      row('发放状态', r.status === 'ok'
+        ? '<span class="tag tag-green">发放成功</span>'
+        : '<span class="tag tag-red">发放失败</span><span style="margin-left:8px;color:var(--danger);">' + esc(r.failReason || '') + '</span>') +
+      row('到账通知', r.status === 'ok'
+        ? esc(r.notify) + '<span style="color:var(--muted);margin-left:8px;font-size:12px;">（通知失败不阻断发放）</span>'
+        : '待发放成功后推送');
+    $('flowBody').innerHTML = body;
+    $('flowMask').classList.add('show');
+  }
+
+  function closeFlow() { $('flowMask').classList.remove('show'); }
+
   var newRuleScope = [];
   var editScopeCopy = [];
   var filters = {
     beans: { kw: '', city: 'all', status: 'all' },
-    host: { kw: '', rtype: 'all', city: 'all', status: 'all' }
+    host: { kw: '', rtype: 'all', city: 'all', status: 'all' },
+    flow: { kw: '', type: 'all', scene: 'all', city: 'all', status: 'all', ds: '', de: '' }
   };
   var pendingDelete = null;
 
@@ -1185,17 +1347,19 @@ select.ipt { padding-right:26px; }
     if (name === 'home') c.innerHTML = '<span class="cur">首页</span>';
     else if (name === 'beans') c.innerHTML = '激励配置<span class="sep">/</span><span class="cur">会员荟豆激励</span>';
     else if (name === 'host') c.innerHTML = '激励配置<span class="sep">/</span><span class="cur">主理人荟豆激励</span>';
+    else if (name === 'flow') c.innerHTML = '激励配置<span class="sep">/</span><span class="cur">荟豆发放流水</span>';
     else c.innerHTML = '<span class="cur">功能建设中</span>';
   }
 
   function showPage(name) {
     state.page = name;
-    ['home','beans','host','placeholder'].forEach(function (p) {
+    ['home','beans','host','flow','placeholder'].forEach(function (p) {
       var el = $('page-' + p);
       if (el) el.classList.add('hidden');
     });
     if (name === 'beans') $('page-beans').classList.remove('hidden');
     else if (name === 'host') $('page-host').classList.remove('hidden');
+    else if (name === 'flow') $('page-flow').classList.remove('hidden');
     else if (name === 'home') $('page-home').classList.remove('hidden');
     else $('page-placeholder').classList.remove('hidden');
     setCrumb(name);
@@ -1264,6 +1428,17 @@ select.ipt { padding-right:26px; }
   bindTable('tblBeans', 'beans');
   bindTable('tblHost', 'host');
 
+  // 发放流水表：详情（事件委托）
+  $('tblFlow').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-act="detail"]');
+    if (!btn) return;
+    var tr = e.target.closest('tr');
+    openFlowDetail(tr.getAttribute('data-no'));
+  });
+  $('flowClose').addEventListener('click', closeFlow);
+  $('flowOk').addEventListener('click', closeFlow);
+  $('flowMask').addEventListener('click', function (e) { if (e.target === $('flowMask')) closeFlow(); });
+
   // 统计卡单击选中（单选，再点取消）
   document.querySelectorAll('.stat-grid').forEach(function (grid) {
     var cards = grid.querySelectorAll('.stat-card');
@@ -1292,7 +1467,7 @@ select.ipt { padding-right:26px; }
   $('confirmMask').addEventListener('click', function (e) { if (e.target === $('confirmMask')) closeConfirm(); });
 
   // 筛选：城市下拉选项
-  ['fBeanCity', 'fHostCity'].forEach(function (id) {
+  ['fBeanCity', 'fHostCity', 'fFlowCity'].forEach(function (id) {
     var sel = $(id);
     CITIES.forEach(function (c) {
       var opt = document.createElement('option');
@@ -1331,14 +1506,45 @@ select.ipt { padding-right:26px; }
     renderHost();
   });
 
+  // 发放流水筛选：触点场景下拉选项（会员触点 + 主理人节点）
+  (function () {
+    var sel = $('fFlowScene');
+    beanRules.concat(hostRules).forEach(function (r) {
+      var opt = document.createElement('option');
+      opt.value = r.name; opt.textContent = r.name;
+      sel.appendChild(opt);
+    });
+  })();
+
+  function applyFlowFilters() {
+    filters.flow.kw = $('fFlowKw').value.trim();
+    renderFlow();
+  }
+  $('fFlowSearch').addEventListener('click', applyFlowFilters);
+  $('fFlowKw').addEventListener('keydown', function (e) { if (e.key === 'Enter') applyFlowFilters(); });
+  $('fFlowType').addEventListener('change', function () { filters.flow.type = this.value; renderFlow(); });
+  $('fFlowScene').addEventListener('change', function () { filters.flow.scene = this.value; renderFlow(); });
+  $('fFlowCity').addEventListener('change', function () { filters.flow.city = this.value; renderFlow(); });
+  $('fFlowStatus').addEventListener('change', function () { filters.flow.status = this.value; renderFlow(); });
+  $('fFlowDateStart').addEventListener('change', function () { filters.flow.ds = this.value; renderFlow(); });
+  $('fFlowDateEnd').addEventListener('change', function () { filters.flow.de = this.value; renderFlow(); });
+  $('fFlowReset').addEventListener('click', function () {
+    filters.flow = { kw: '', type: 'all', scene: 'all', city: 'all', status: 'all', ds: '', de: '' };
+    $('fFlowKw').value = ''; $('fFlowType').value = 'all'; $('fFlowScene').value = 'all';
+    $('fFlowCity').value = 'all'; $('fFlowStatus').value = 'all';
+    $('fFlowDateStart').value = ''; $('fFlowDateEnd').value = '';
+    renderFlow();
+  });
+
   // ESC 关闭
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') { closeRule(); closeConfirm(); }
+    if (e.key === 'Escape') { closeRule(); closeConfirm(); closeFlow(); }
   });
 
   /* ================= 初始化 ================= */
   renderBeans();
   renderHost();
+  renderFlow();
   updateEnabledStat('beans');
   updateEnabledStat('host');
   showPage('beans');
